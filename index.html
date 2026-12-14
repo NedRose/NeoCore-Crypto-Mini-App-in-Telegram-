@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NeoCore — Crypto Mini App</title>
+  <meta name="description" content="NeoCore — крипто мини-приложение. Привязывай кошелёк, создавай кланы, приглашай друзей и forрабатывай NCR токены." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- BACKGROUND -->
+    <div class="bg-grid"></div>
+    <div class="bg-particles" id="particles"></div>
+    <div class="bg-glow top-glow"></div>
+    <div class="bg-glow bottom-glow"></div>
+
+    <!-- ══════════════════════════════════════
+         HOME SCREEN
+    ══════════════════════════════════════ -->
+    <div id="screen-home" class="screen active">
+
+      <!-- Header -->
+      <div class="home-header">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">N</div>
+          <div class="user-details">
+            <span class="user-name" id="userName">NeoCore</span>
+            <span class="user-level">LVL <span id="userLevel">1</span></span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-icon-btn" onclick="showToast('Coming soon')" title="Airdrop" style="font-size: 16px; box-shadow: 0 0 10px rgba(124,58,237,0.5);">🪂</div>
+          <div class="header-icon-btn" onclick="navigate('daily')" title="Бонус">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M12 9v13" stroke="currentColor" stroke-width="1.7"/><path d="M12 9C12 9 9 7 9 5a3 3 0 016 0c0 2-3 4-3 4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <div class="h-badge" id="dailyBadge" style="display:none"></div>
+          </div>
+          <div class="header-icon-btn" onclick="navigate('shop')" title="Shop">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v2a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0V6l-3-4H6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 8v12a1 1 0 001 1h16a1 1 0 001-1V8" stroke="currentColor" stroke-width="1.7"/></svg>
+          </div>
+          <div class="header-balance">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" stroke="#f59e0b" stroke-width="1.8" fill="rgba(245,158,11,0.15)"/><circle cx="12" cy="12" r="3" fill="#f59e0b"/></svg>
+            <span id="headerBalance">0</span>
+            <span class="balance-ncr">NCR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- XP Bar -->
+      <div class="xp-bar-wrap">
+        <div class="xp-bar-track"><div class="xp-bar-fill" id="xpBar" style="width:0%"></div></div>
+        <span class="xp-label">XP</span>
+      </div>
+
+      <!-- Character -->
+      <div class="character-section">
+        <div class="character-aura"></div>
+        <div class="character-container" id="characterContainer">
+          <svg class="hero-svg" viewBox="0 0 200 300" style="overflow: visible;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="prismGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.9"/>
+                <stop offset="50%" stop-color="#7c3aed" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#0a0a1f" stop-opacity="0.9"/>
+              </linearGradient>
+              <filter id="glow-strong">
+                <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <ellipse cx="100" cy="270" rx="30" ry="5" fill="rgba(6,182,212,0.25)" class="hero-shadow"/>
+            <foreignObject x="-180" y="-180" width="360" height="420" class="prism-float">
+              <img src="hero.png?v=7" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 15px rgba(124,58,237,0.5));" alt="Hero">
+            </foreignObject>
+          </svg>
+        </div>
+        <div class="tap-hint">👆 Tap to mine NCR</div>
+        <div class="character-skin-badge" id="skinName">
+          <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#06b6d4" opacity="0.8"/></svg>
+          DEFAULT CORE
+        </div>
+      </div>
+
+      <!-- Energy Bar -->
+      <div class="energy-bar-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#22d3ee" stroke-width="2" fill="rgba(34,211,238,0.2)"/></svg>
+        <div class="energy-track"><div class="energy-fill" id="tapEnergyBar" style="width:100%"></div></div>
+        <span class="energy-num" id="tapEnergyNum">100</span>
+      </div>
+
+      <!-- Airdrop Progress Card -->
+      <div class="airdrop-card" id="airdropCard">
+        <div class="airdrop-header">
+          <span class="airdrop-title">🎁 SUPER PRIZE</span>
+          <span class="airdrop-badge">PRIZE FOR 5 TASKS</span>
+        </div>
+        <div class="airdrop-progress-bar">
+          <div class="airdrop-progress-fill" id="airdropProgressBar" style="width:0%"></div>
+        </div>
+        <div class="airdrop-stats" id="airdropStats">
+          <span>Progress: <strong>0%</strong></span>
+          <span>Tasks: <strong>0/5</strong></span>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" stroke="#f59e0b" stroke-width="1.8" fill="rgba(245,158,11,0.2)"/><circle cx="12" cy="12" r="3" fill="#f59e0b"/></svg>
+          </div>
+          <div class="stat-value" id="totalBalance">0</div>
+          <div class="stat-label">NCR Balance</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#a855f7" stroke-width="1.8" stroke-linejoin="round" fill="rgba(168,85,247,0.2)"/></svg>
+          </div>
+          <div class="stat-value" id="multiplierStat">×1</div>
+          <div class="stat-label">Multiplier</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="#06b6d4" stroke-width="1.8" fill="rgba(6,182,212,0.2)"/></svg>
+          </div>
+          <div class="stat-value" id="rankStat">#—</div>
+          <div class="stat-label">Ranking</div>
+        </div>
+      </div>
+
+      <!-- Play -->
+      <div class="play-section">
+        <button class="play-btn" id="playBtn" onclick="navigate('game')">
+          <span class="play-btn-glow"></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg>
+          <span class="play-btn-text">PLAY</span>
+        </button>
+        <p class="play-hint">Collect NCR · Fly like Flappy Bird</p>
+      </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SHOP SCREEN
+    ══════════════════════════════════════ -->
+    <div id="screen-shop" class="screen">
+      <div class="screen-header">
+        <div class="screen-header-left">
+          <button class="screen-back-btn" onclick="navigate('home')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12l7 7M5 12l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <h1 class="screen-title">Shop</h1>
+        </div>
+        <div class="screen-balance">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" stroke="#f59e0b" stroke-width="2" fill="rgba(245,158,11,0.2)"/><circle cx="12" cy="12" r="3" fill="#f59e0b"/></svg>
+          <span id="shopBalance">0</span> NCR
+        </div>
+      </div>
+      <div class="shop-tabs">
+        <button class="shop-tab active" id="tab-skins" onclick="switchShopTab('skins')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="5" stroke="currentColor" stroke-width="1.8"/><path d="M3 20c0-4 4-7 9-7s9 3 9 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Skins
+        </button>
+        <button class="shop-tab" id="tab-upgrades" onclick="switchShopTab('upgrades')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          Boosts
+        </button>
+        <button class="shop-tab" id="tab-usdt" onclick="switchShopTab('usdt')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 6v12M9 9h4.5a1.5 1.5 0 010 3H9m0 0h5a1.5 1.5 0 010 3H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          USDT
+        </button>
+      </div>
+      <div class="shop-content" id="shopContent"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         TASKS SCREEN
+    ══════════════════════════════════════ -->
+    <div id="screen-tasks" class="screen">
+      <div class="screen-header">
+        <h1 class="screen-title">Tasks</h1>
+        <div class="screen-balance">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" stroke="#f59e0b" stroke-width="2" fill="rgba(245,158,11,0.2)"/><circle cx="12" cy="12" r="3" fill="#f59e0b"/></svg>
+          <span id="tasksBalance">0</span> NCR
+        </div>
+      </div>
+      <div class="task-tabs">
+        <button class="task-tab active" id="ttab-main" onclick="switchTaskTab('main')">🌟 Main</button>
+        <button class="task-tab" id="ttab-daily" onclick="switchTaskTab('daily')">🎯 Daily</button>
+        <button class="task-tab" id="ttab-partner" onclick="switchTaskTab('partner')">🤝 Partners</button>
+      </div>
+      <div class="tasks-list" id="tasksList"></div>
+      <div class="section-title" style="margin-top:20px">Achievements</div>
+      <div class="achievements-list" id="achievementsList"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         DAILY SCREEN
+    ══════════════════════════════════════ -->
+    <div id="screen-daily" class="screen">
+      <div class="screen-header">
+        <div class="screen-header-left">
+          <button class="screen-back-btn" onclick="navigate('home')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12l7 7M5 12l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <h1 class="screen-title">Bonuses</h1>
+        </div>
+      </div>
+      <div class="streak-info">
+        <div class="streak-flame">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2c0 0-6 5-6 10a6 6 0 0012 0c0-2-1-4-2-5 0 0 0 3-2 4-1-2-2-5-2-9z" fill="url(#flameGrad)"/>
+            <defs><linearGradient id="flameGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div class="streak-days">
+          <span id="streakDays">0</span>
+          <span class="streak-label">days in a row</span>
+        </div>
+      </div>
+      <div class="daily-grid" id="dailyGrid"></div>
+      <button class="claim-btn" id="claimBtn" onclick="claimDailyBonus()">
+        <span class="claim-btn-text">Claim Bonus</span>
+      </button>
+      <!-- Lucky Spin -->
+      <div class="spin-section">
+        <div class="section-title">🎰 Lucky Wheel</div>
+        <div class="spin-wheel-wrap">
+          <div class="spin-wheel" id="spinWheel">
+            <div class="spin-wheel-inner">
+              <div class="spin-center">SPIN</div>
+            </div>
+          </div>
+        </div>
+        <button class="spin-btn" id="spinBtn" onclick="doSpin()">Free Spin!</button>
+        <div class="extra-spin-row">
+          <span id="extraSpinCost">Buy spin: 2,000 NCR</span>
+          <button class="extra-spin-buy-btn" onclick="buyExtraSpin()">Buy</button>
+        </div>
+        <div class="spin-prizes-list">
+          <div class="spin-prize-label">Possible prizes:</div>
+          <div class="spin-prizes-grid" id="spinPrizesGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         CLAN SCREEN
+    ══════════════════════════════════════ -->
+    <div id="screen-clan" class="screen">
+      <div class="screen-header">
+        <h1 class="screen-title">Clan</h1>
+      </div>
+      <div id="clanContent"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         FRIENDS SCREEN
+    ══════════════════════════════════════ -->
+    <div id="screen-friends" class="screen">
+      <div class="screen-header">
+        <h1 class="screen-title">Friends</h1>
+      </div>
+      <div id="friendsContent"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         WALLET SCREEN
+    ══════════════════════════════════════ -->
+    <div id="screen-wallet" class="screen">
+      <div class="screen-header">
+        <h1 class="screen-title">Wallet</h1>
+      </div>
+      <div id="walletContent"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         GAME SCREEN
+    ══════════════════════════════════════ -->
+    <div id="screen-game" class="screen screen-game">
+      <button class="game-back-btn" id="gameBackBtn" onclick="leaveGame()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M19 12H5M5 12l7 7M5 12l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         BOTTOM NAV
+    ══════════════════════════════════════ -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" id="nav-home" onclick="navigate('home')">
+        <span class="nav-icon-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V10.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><rect x="9" y="14" width="6" height="7" rx="1" stroke="currentColor" stroke-width="1.7"/></svg></span>
+        <span class="nav-label">Home</span>
+        <div class="nav-active-dot"></div>
+      </button>
+      <button class="nav-item" id="nav-tasks" onclick="navigate('tasks')">
+        <span class="nav-icon-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7 8h10M7 12h10M7 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <span class="nav-label">Tasks</span>
+        <div class="nav-active-dot"></div>
+      </button>
+      <button class="nav-item" id="nav-clan" onclick="navigate('clan')">
+        <span class="nav-icon-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <span class="nav-label">Clan</span>
+        <div class="nav-active-dot"></div>
+      </button>
+      <button class="nav-item" id="nav-friends" onclick="navigate('friends')">
+        <span class="nav-icon-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="11" r="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17 16v4m-2-2h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <span class="nav-label">Friends</span>
+        <div class="nav-active-dot"></div>
+      </button>
+      <button class="nav-item" id="nav-wallet" onclick="navigate('wallet')">
+        <span class="nav-icon-svg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M2 10h20" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="15" r="1.5" fill="currentColor"/></svg></span>
+        <span class="nav-label">Wallet</span>
+        <div class="nav-active-dot"></div>
+      </button>
+    </nav>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- MODAL: Coming Soon -->
+    <div class="modal-overlay" id="comingSoonModal" onclick="closeModal()">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-icon">⭐</div>
+        <h2 class="modal-title">Coming Soon!</h2>
+        <p class="modal-text">This feature is in development. Stay tuned!</p>
+        <button class="modal-btn" onclick="closeModal()">Got it!</button>
+      </div>
+    </div>
+
+    <!-- MODAL: USDT Purchase -->
+    <div class="modal-overlay" id="usdtModal" onclick="closeUsdtModal()">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-icon">💵</div>
+        <h2 class="modal-title">Confirm Exchange</h2>
+        <p class="modal-text">
+          Buy <strong id="usdtModalUsdt">0 USDT</strong><br/>
+          for <strong id="usdtModalNcr">0 NCR</strong> ?
+        </p>
+        <div class="modal-warning">⚠️ Rate: 1 USDT = 50,000 NCR</div>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="modal-btn" style="background:rgba(255,255,255,0.07);color:var(--t2)" onclick="closeUsdtModal()">Cancel</button>
+          <button class="modal-btn" id="usdtConfirmBtn">Buy!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Create Clan -->
+    <div class="modal-overlay" id="createClanModal" onclick="closeCreateClanModal()">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-icon">⚔️</div>
+        <h2 class="modal-title">Create Clan</h2>
+        <input class="modal-input" id="clanNameInput" placeholder="Clan Name..." maxlength="20" />
+        <div class="modal-emoji-picker" id="clanEmojiPicker"></div>
+        <input class="modal-input" id="clanDescInput" placeholder="Clan Description..." maxlength="60" />
+        <div class="modal-cost">Cost: 5,000 NCR</div>
+        <div style="display:flex;gap:10px">
+          <button class="modal-btn" style="background:rgba(255,255,255,0.07);color:var(--t2)" onclick="closeCreateClanModal()">Cancel</button>
+          <button class="modal-btn" onclick="confirmCreateClan()">Create!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>
+  </div>
+  <script src="app.js?v=27"></script>
+  <script src="game.js?v=27"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('spinPrizesGrid');
+      if (grid && typeof SPIN_PRIZES !== 'undefined') {
+        grid.innerHTML = SPIN_PRIZES.map(p => `<div class="spin-prize-item" style="border-color:${p.color}40;background:${p.color}15">
+          <span style="color:${p.color};font-weight:700">${p.label}</span>
+          <span style="font-size:10px;color:var(--t2)">${p.chance}%</span>
+        </div>`).join('');
+      }
+      if (typeof renderAchievements === 'function') renderAchievements();
+    });
+  </script>
+</body>
+</html>
